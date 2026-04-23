@@ -33,6 +33,6 @@ def summarize_email(email_body: str) -> str:
         # Trim to one sentence if it contains multiple clauses separated by semicolons
         if ';' in one_line:
             one_line = one_line.split(';')[0].strip()
-        bullets.append(f"- {one_line}")
+        bullets.append(f". {one_line}")
 
     return "\n".join(bullets)

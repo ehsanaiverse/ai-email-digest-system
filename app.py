@@ -3,7 +3,7 @@ from services.summarizer import summarize_email
 from services.slack_service import send_daily_digest
 
 if __name__ == "__main__":
-    emails = get_unread_emails()
+    emails = get_unread_emails(10)
 
     if not emails:
         print("No unread emails found.")
