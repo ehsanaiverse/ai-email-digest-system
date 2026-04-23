@@ -1,47 +1,38 @@
-from langchain_core.prompts import ChatPromptTemplate
-from langchain_groq import ChatGroq
-from dotenv import load_dotenv
-import os
+import re
 
-load_dotenv()
-
-llm = ChatGroq(
-    model="llama-3.3-70b-versatile",
-    temperature=0.1,  # Lower = more consistent, factual summaries
-    api_key=os.getenv("GROQ_API_KEY")
-)
 
 def summarize_email(email_body: str) -> str:
     """
-    Summarize email body into 2-3 bullet points using Groq.
+    Lightweight fallback summarizer that returns 1-3 concise bullet points.
+    Avoids external LLM dependencies so the app runs without LangChain/Groq.
     """
-    prompt_template = ChatPromptTemplate.from_messages([
-        (
-            "system",
-            (
-                "You are an expert email assistant. Your job is to extract the most "
-                "important information from emails quickly and clearly. "
-                "Always respond with ONLY 2-3 bullet points. "
-                "Each bullet must be one concise sentence. "
-                "Do not include greetings, filler text, or any explanation — just the bullets."
-            )
-        ),
-        (
-            "human",
-            (
-                "Summarize the key points of this email:\n\n"
-                "---\n"
-                "{email_content}\n"
-                "---\n\n"
-                "Respond with 2-3 bullet points only."
-            )
-        )
-    ])
+    if not email_body:
+        return "- (No content to summarize)"
 
-    # Truncate email body to prevent exceeding Groq TPM token limits
+    # Truncate very long emails to keep processing fast
     if len(email_body) > 6000:
         email_body = email_body[:6000] + "\n\n[Message truncated due to length...]"
 
-    chain = prompt_template | llm
-    response = chain.invoke({"email_content": email_body})
-    return response.content
+    # Split text into sentences using simple punctuation rules
+    sentences = re.split(r'(?<=[.!?])\s+', email_body.strip())
+    sentences = [s.replace('\n', ' ').strip() for s in sentences if s.strip()]
+
+    if not sentences:
+        return "- (No content to summarize)"
+
+    # Prefer longer sentences (likely more informative), but keep original order
+    # Pick up to 3 sentences
+    sorted_by_length = sorted(sentences, key=lambda s: -len(s))
+    top = sorted_by_length[:3]
+    top_in_original_order = sorted(top, key=lambda s: sentences.index(s))
+
+    # Ensure each bullet is a single concise sentence; collapse whitespace
+    bullets = []
+    for s in top_in_original_order:
+        one_line = " ".join(s.split())
+        # Trim to one sentence if it contains multiple clauses separated by semicolons
+        if ';' in one_line:
+            one_line = one_line.split(';')[0].strip()
+        bullets.append(f"- {one_line}")
+
+    return "\n".join(bullets)
