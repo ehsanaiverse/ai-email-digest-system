@@ -28,6 +28,20 @@ email_digest_system/
 ├── app.py                  # Orchestrates the entire workflow
 ├── requirements.txt        # Python dependencies
 ├── .env                    # Environment variables configuration
+├── .gitignore              # Git ignore rules
+├── credentials.json        # Google API credentials
+├── token.json              # Saved Google API token
+├── frontend/               # React/Vite-based UI dashboard
+│   ├── index.html
+│   ├── package.json
+│   ├── vite.config.js
+│   └── src/                # Frontend source code
+│       ├── App.jsx
+│       ├── main.jsx
+│       ├── index.css
+│       ├── api/            # API interaction logic
+│       ├── components/     # Reusable UI components
+│       └── pages/          # React views/pages
 ├── services/
 │   ├── gmail_service.py    # Handles Gmail authentication and fetching unread emails
 │   ├── summarizer.py       # Generates 2-3 bullet summaries using LangChain and Groq
